@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [2.2.1] - 2026-12-04
+
+### Changed
+- `module.json` declares `"contract": 2` and drops the builder-computed `is_package` (synapse 4 module contract); `vm-engine/synapse` now accepts `^3.10 || ^4.0`.
 
 ## [2.2.0] - 2026-11-13
 
