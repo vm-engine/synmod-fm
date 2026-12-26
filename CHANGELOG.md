@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+## [2.2.2] - 2026-12-26
+
+### Changed
+- `vm-engine/synapps-auth` 4 is accepted, so the package installs next to Synapse 4 apps that use it.
+
 ## [2.2.1] - 2026-12-04
 
 ### Changed
