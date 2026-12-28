@@ -9,7 +9,7 @@
     },
     "name": "File Manager",
     "description": "File Manager module — browse, upload, manage files with per-folder ACL and TinyMCE integration",
-    "version": "2.2.2",
+    "version": "2.3.0",
     "author": "Adods",
     "email": "theadods@gmail.com",
     "url_prefix": "fm",
@@ -40,6 +40,11 @@
             "create": 1,
             "read": 1,
             "update": 1,
+            "delete": 1
+        },
+        "tenant": {
+            "label": "__fm::acl.tenant",
+            "read": 1,
             "delete": 1
         }
     }
