@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-28
+
+### Added
+- Central **Tenant files** page (`fm.tenants`, permission `fm.tenant`): see a tenant's usage and files and delete them permanently.
+- Per-tenant storage limit from the CRM feature `STORAGE_MB` (needs `synmod-crm-tenancy` with sum quotas).
+- With `synapps-tenancy`, each tenant has its own files: rows in the tenant database, on a disk rooted at `tenants/{id}`. Run `php artisan migrate` and `php artisan tenancy:migrate`.
+- Database-per-tenant tenancy only; shared tables are not supported.
+
 ## [2.2.2] - 2026-12-26
 
 ### Changed

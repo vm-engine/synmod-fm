@@ -351,3 +351,21 @@ Tests use `Storage::fake('public')` and reset `FmConfig`'s in-memory cache in `b
 vendor/bin/phpstan analyse packages/synmod-fm/src -c packages/synmod-fm/phpstan.neon --memory-limit=1G
 vendor/bin/pint packages/synmod-fm/
 ```
+
+## Tenant files (central)
+
+With `synapps-tenancy`, central users holding `fm.tenant` read open **Tenant files** from the file manager: pick a tenant, see its usage and files, and (with `fm.tenant` delete) remove a file for good. The deletion is logged in central. Run the role permission seeder in central after upgrading.
+
+## Storage limit
+
+With `synmod-crm-tenancy`, a tenant's storage is limited by the number on the CRM feature `STORAGE_MB`. Map it in the host's `synapps/config/modules.json`:
+
+```json
+"crm_tenancy": {
+    "quotas": {
+        "STORAGE_MB": { "model": "VmEngine\\Fm\\Models\\FmFile", "sum": "size", "unit": 1048576 }
+    }
+}
+```
+
+Upload, copy and compress are refused before anything is written. Trashed files count until they are purged; thumbnails do not count. There is no limit in central, without the mapping, or for a tenant whose services give no number.

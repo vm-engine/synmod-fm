@@ -224,13 +224,19 @@ new class extends Component
 
         $service = app(FileManagerService::class);
 
-        foreach ($this->uploadFiles as $file) {
-            $service->upload($file, $this->currentFolder, $this->subPath, $user->id);
+        try {
+            foreach ($this->uploadFiles as $file) {
+                $service->upload($file, $this->currentFolder, $this->subPath, $user->id);
+            }
+
+            $this->dispatch('notify', variant: 'success', title: __('fm::labels.success'), message: __('fm::labels.upload_success'));
+        } catch (ValidationException $e) {
+            // Files before the one that did not fit are kept.
+            $this->dispatch('notify', variant: 'danger', title: __('fm::labels.error'), message: collect($e->errors())->flatten()->first());
         }
 
         $this->uploadFiles = [];
         unset($this->fileList, $this->items);
-        $this->dispatch('notify', variant: 'success', title: __('fm::labels.success'), message: __('fm::labels.upload_success'));
     }
 
     /**

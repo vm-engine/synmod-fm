@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use VmEngine\Fm\Config\FmConfig;
 use VmEngine\Fm\Models\FmFile;
+use VmEngine\Fm\Support\StorageQuota;
 use VmEngine\SynAuth\Facades\SynAuth;
 use ZipArchive;
 
@@ -114,6 +115,8 @@ class FileManagerService
      */
     public function upload(UploadedFile $file, string $folderPath, string $subPath = '', ?int $createdBy = null): FmFile
     {
+        app(StorageQuota::class)->ensureFits((int) $file->getSize());
+
         $disk = FmConfig::getDisk();
         $extension = strtolower($file->getClientOriginalExtension());
         $filename = $this->uniqueFilename($folderPath, $subPath, $file->getClientOriginalName());
@@ -198,7 +201,7 @@ class FileManagerService
     /**
      * Permanently delete a file from storage and DB.
      */
-    public function purge(FmFile $file): void
+    public function purge(FmFile $file, bool $log = true): void
     {
         $disk = Storage::disk($file->disk);
         $storagePath = $file->getStoragePath();
@@ -217,6 +220,10 @@ class FileManagerService
         }
 
         $file->delete();
+
+        if (! $log) {
+            return;
+        }
 
         $this->log(
             Auth::id(),
@@ -338,6 +345,8 @@ class FileManagerService
         $files = FmFile::whereIn('id', $fileIds)->get();
         $disk = Storage::disk(FmConfig::getDisk());
 
+        app(StorageQuota::class)->ensureFits((int) $files->sum('size'));
+
         $copiedNames = [];
 
         foreach ($files as $file) {
@@ -445,6 +454,8 @@ class FileManagerService
             }
 
             $zip->close();
+
+            app(StorageQuota::class)->ensureFits((int) filesize($tmp));
 
             $stored = Storage::disk(FmConfig::getDisk())->putFileAs(
                 $folderPath.($subPath !== '' ? '/'.$subPath : ''),

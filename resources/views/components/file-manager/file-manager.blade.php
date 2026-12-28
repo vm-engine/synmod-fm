@@ -11,6 +11,15 @@
 
     <x-synapse-confirm-dialog />
 
+    @if ($this->seesTenantFiles)
+        <div class="mb-3 flex justify-end">
+            <a class="btn" href="{{ backend_route('fm.tenants') }}" wire:navigate>
+                <span class="ph ph-buildings" aria-hidden="true"></span>
+                {{ __('fm::labels.tenant_files') }}
+            </a>
+        </div>
+    @endif
+
     @php
         $can = $this->permissions;
         $items = $this->items;
@@ -170,6 +179,10 @@
                 </div>
             </div>
         </div>
+
+        @if ($this->storageUsage !== null)
+            <p class="fm-search-note">{{ __('fm::labels.storage_used', $this->storageUsage) }}</p>
+        @endif
 
         @if ($selected !== [] || $selectedDirs !== [])
             @include('fm::partials.pill', [

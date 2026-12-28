@@ -152,4 +152,13 @@ return [
     'previous' => 'Previous',
     'next' => 'Next',
     'page_counter' => ':page / :total',
+    'storage_full' => 'Storage is full: your plan allows :limit MB. Delete files or ask your administrator to raise the limit.',
+    'storage_used' => ':used MB of :limit MB used',
+    'tenant_files' => 'Tenant files',
+    'tenant' => 'Tenant',
+    'choose_tenant' => 'Choose a tenant',
+    'tenant_usage' => ':used in :count files',
+    'tenant_limit' => 'limit :limit MB',
+    'tenant_no_files' => 'This tenant has no files.',
+    'tenant_delete_message' => 'Delete :name for good? Pages of the tenant that use it will show it missing.',
 ];

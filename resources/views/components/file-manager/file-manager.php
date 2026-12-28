@@ -18,8 +18,10 @@ use VmEngine\Fm\Models\FmFile;
 use VmEngine\Fm\Services\FileManagerService;
 use VmEngine\Fm\Support\FmItem;
 use VmEngine\Fm\Support\FmPath;
+use VmEngine\Fm\Support\StorageQuota;
 use VmEngine\Synapse\Services\Helper\Breadcrumbs;
 use VmEngine\Synapse\Traits\RemembersQueryParams;
+use VmEngine\Tenancy\TenancyManager;
 
 new class extends Component
 {
@@ -369,7 +371,13 @@ new class extends Component
         if ($isCut) {
             $service->move($files->modelKeys(), $this->currentFolder, $targetSubPath);
         } else {
-            $service->copy($files->modelKeys(), $this->currentFolder, $targetSubPath);
+            try {
+                $service->copy($files->modelKeys(), $this->currentFolder, $targetSubPath);
+            } catch (ValidationException $e) {
+                $this->notifyRefused($e);
+
+                return;
+            }
         }
 
         $this->clearSelection();
@@ -399,7 +407,13 @@ new class extends Component
             return;
         }
 
-        $zip = app(FileManagerService::class)->compress($ids, $dirs, $this->currentFolder, $this->subPath, auth()->id());
+        try {
+            $zip = app(FileManagerService::class)->compress($ids, $dirs, $this->currentFolder, $this->subPath, auth()->id());
+        } catch (ValidationException $e) {
+            $this->notifyRefused($e);
+
+            return;
+        }
 
         if ($zip === null) {
             $this->dispatch('notify', variant: 'warning', title: __('fm::labels.error'), message: __('fm::labels.compress_empty'));
@@ -469,13 +483,45 @@ new class extends Component
 
         $service = app(FileManagerService::class);
 
-        foreach ($this->uploadFiles as $file) {
-            $service->upload($file, $this->currentFolder, $this->subPath, $user->id);
+        try {
+            foreach ($this->uploadFiles as $file) {
+                $service->upload($file, $this->currentFolder, $this->subPath, $user->id);
+            }
+
+            $this->dispatch('notify', variant: 'success', title: __('fm::labels.success'), message: __('fm::labels.upload_success'));
+        } catch (ValidationException $e) {
+            // Files before the one that did not fit are kept.
+            $this->notifyRefused($e);
         }
 
         $this->uploadFiles = [];
-        $this->dispatch('notify', variant: 'success', title: __('fm::labels.success'), message: __('fm::labels.upload_success'));
         $this->listKey++;
+    }
+
+    /** Central, with tenancy installed and the permission: offer the tenant files page. */
+    #[Computed()]
+    public function seesTenantFiles(): bool
+    {
+        return class_exists(TenancyManager::class)
+            && config('synapps.tenancy') !== null && app(TenancyManager::class)->getTenant() === null
+            && can_access('fm.tenant.read');
+    }
+
+    private function notifyRefused(ValidationException $e): void
+    {
+        $this->dispatch('notify', variant: 'danger', title: __('fm::labels.error'), message: collect($e->errors())->flatten()->first());
+    }
+
+    /** @return array{used: string, limit: string}|null null when no numeric storage limit applies */
+    #[Computed()]
+    public function storageUsage(): ?array
+    {
+        $status = app(StorageQuota::class)->status();
+
+        return $status === null || $status['limit'] === null ? null : [
+            'used' => (string) round((float) $status['used'], 1),
+            'limit' => (string) round($status['limit'], 1),
+        ];
     }
 
     // ------------------------------------------------- trash / restore / purge

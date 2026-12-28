@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use VmEngine\Fm\Traits\TenantAware;
 use VmEngine\Synapse\Traits\WithDeleteToken;
 
 /**
@@ -31,6 +32,7 @@ use VmEngine\Synapse\Traits\WithDeleteToken;
  */
 class FmFile extends Model
 {
+    use TenantAware;
     use WithDeleteToken;
 
     protected $table = 'fm_files';

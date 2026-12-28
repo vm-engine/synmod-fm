@@ -7,6 +7,7 @@ namespace VmEngine\Fm\Config;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use VmEngine\Fm\Enums\FmAction;
+use VmEngine\Fm\Support\TenantDisk;
 
 class FmConfig
 {
@@ -62,7 +63,7 @@ class FmConfig
      */
     public static function getDisk(): string
     {
-        return self::load()['disk'] ?? 'public';
+        return TenantDisk::name(self::load()['disk'] ?? 'public');
     }
 
     /**

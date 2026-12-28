@@ -152,4 +152,13 @@ return [
     'previous' => 'Sebelumnya',
     'next' => 'Berikutnya',
     'page_counter' => ':page / :total',
+    'storage_full' => 'Penyimpanan penuh: paket Anda mengizinkan :limit MB. Hapus berkas atau hubungi administrator untuk menaikkannya.',
+    'storage_used' => ':used MB dari :limit MB terpakai',
+    'tenant_files' => 'Berkas tenant',
+    'tenant' => 'Tenant',
+    'choose_tenant' => 'Pilih tenant',
+    'tenant_usage' => ':used dalam :count berkas',
+    'tenant_limit' => 'batas :limit MB',
+    'tenant_no_files' => 'Tenant ini belum memiliki berkas.',
+    'tenant_delete_message' => 'Hapus :name secara permanen? Halaman tenant yang memakainya akan kehilangan berkas ini.',
 ];
