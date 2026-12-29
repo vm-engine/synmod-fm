@@ -37,7 +37,7 @@ This is a private package, not published on Packagist — add its VCS repository
     "repositories": [
         {
             "type": "vcs",
-            "url": "ssh://git@repo.4visionmedia.com:40288/vm-engine/synmod-fm.git"
+            "url": "ssh://git@github.com/vm-engine/synmod-fm.git"
         }
     ],
     "require": {
